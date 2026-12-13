@@ -19,5 +19,11 @@ updates:
           - '*'
         update-types:
           - 'major'
+    # changesets/action v2 renames its inputs and changes how release tags and
+    # GitHub releases are pushed; scripts/release.mjs pushes its own tag, so the
+    # move to v2 is done by hand, not by a Dependabot bump
+    ignore:
+      - dependency-name: 'changesets/action'
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: 'ci'
