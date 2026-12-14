@@ -30,7 +30,6 @@ export type CollapseProps = {
  */
 export function Collapse({ open, children, className, onSettle }: CollapseProps) {
   const reduced = useReducedMotion();
-  const [settled, setSettled] = useState(false);
   const [moving, setMoving] = useState(false);
   // Set while rendering, so the layer is there on the motion's first frame
   const [shownOpen, setShownOpen] = useState(open);
@@ -44,20 +43,25 @@ export function Collapse({ open, children, className, onSettle }: CollapseProps)
         <m.div
           key="collapse"
           data-slot="collapse"
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
+          initial={{ height: 0, opacity: 0, overflow: 'hidden' }}
+          animate={{
+            height: 'auto',
+            opacity: 1,
+            overflow: 'hidden',
+            transitionEnd: { overflow: 'visible' },
+          }}
+          exit={{ height: 0, opacity: 0, overflow: 'hidden' }}
           transition={{
             height: reduced ? { duration: 0 } : transitions.enterSlow,
             opacity: transitions.enter,
           }}
-          onAnimationStart={() => setSettled(false)}
-          onAnimationComplete={() => {
-            setSettled(open);
+          onAnimationComplete={(target) => {
             setMoving(false);
-            onSettle?.(open);
+            // AnimatePresence keeps the last open element while it exits.
+            if (typeof target === 'object' && 'height' in target) {
+              onSettle?.(target.height === 'auto');
+            }
           }}
-          style={{ overflow: settled ? 'visible' : 'hidden' }}
           className={className}
         >
           {/* While the height moves, the content sits on its own layer: painted once and only
