@@ -104,3 +104,25 @@ test('a TaskPage wraps a long unbroken title and description on a phone', async 
   expect(widths.heading).toBeLessThanOrEqual(widths.client);
   expect(widths.scroll).toBeLessThanOrEqual(widths.client);
 });
+
+test('a folding Section shows its title whole and cuts only a long one', async ({ page }) => {
+  await page.goto('/playground/components/section');
+  const toggle = page.getByRole('button', { name: 'Gelişmiş ayarlar' });
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    const cut = await toggle.locator('span').evaluate((title) => {
+      const hidden = () => title.scrollWidth - title.clientWidth;
+      const name = title.textContent;
+      const whole = hidden();
+      title.textContent = 'Çok uzun bir bölüm başlığı '.repeat(12);
+      const heading = title.closest('h2')!.getBoundingClientRect();
+      const long = { hidden: hidden(), past: title.getBoundingClientRect().right - heading.right };
+      title.textContent = name;
+      return { whole, long };
+    });
+    expect(cut.whole).toBe(0);
+    expect(cut.long.hidden).toBeGreaterThan(0);
+    // Its three dots stand inside the heading, not past its edge
+    expect(cut.long.past).toBeLessThanOrEqual(0.5);
+  }
+});

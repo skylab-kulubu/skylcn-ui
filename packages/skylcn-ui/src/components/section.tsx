@@ -58,12 +58,13 @@ export function Section({
       <div data-slot="section-header" className="flex min-h-6 min-w-0 items-center gap-3">
         <Heading className="truncate text-xs font-medium text-muted-foreground">
           {collapsible ? (
+            // Its padding makes the button 0.5rem wider than the heading, which hugs the title
             <button
               type="button"
               aria-expanded={isOpen}
               aria-controls={contentId}
               onClick={toggle}
-              className="-mx-1 inline-flex max-w-full items-center gap-1 rounded-sm px-1 outline-hidden transition-colors duration-(--motion-duration-fast) hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="-mx-1 inline-flex max-w-[calc(100%+0.5rem)] items-center gap-1 rounded-sm px-1 outline-hidden transition-colors duration-(--motion-duration-fast) hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronRight
                 aria-hidden
