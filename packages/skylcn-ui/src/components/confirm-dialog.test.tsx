@@ -92,6 +92,54 @@ describe('ConfirmDialog with an async action', () => {
   });
 });
 
+describe('ConfirmDialog while it closes', () => {
+  // jsdom animates nothing, so the dialog would be gone at once: here its closing never ends
+  beforeEach(() => {
+    Element.prototype.getAnimations = function getAnimations() {
+      const finished = new Promise(() => undefined);
+      return this.hasAttribute('data-ending-style') ? [{ finished } as unknown as Animation] : [];
+    };
+  });
+  afterEach(() => {
+    delete (Element.prototype as Partial<Element>).getAnimations;
+  });
+
+  function Host({ onAction }: { onAction: () => Promise<void> }) {
+    const [open, setOpen] = useState(true);
+    return (
+      <SkylcnProvider locale="tr">
+        <ConfirmDialog
+          open={open}
+          onOpenChange={setOpen}
+          title="Oturum silinsin mi?"
+          actionLabel="Oturumu sil"
+          onAction={onAction}
+        />
+      </SkylcnProvider>
+    );
+  }
+  const closing = () =>
+    waitFor(() => expect(screen.getByRole('alertdialog')).toHaveAttribute('data-ending-style'));
+
+  it('does not run the action again once it succeeded', async () => {
+    const onAction = vi.fn(async () => undefined);
+    render(<Host onAction={onAction} />);
+    fireEvent.click(action());
+    await closing();
+    fireEvent.click(action());
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not run the action after Cancel', async () => {
+    const onAction = vi.fn(async () => undefined);
+    render(<Host onAction={onAction} />);
+    fireEvent.click(cancelButton());
+    await closing();
+    fireEvent.click(action());
+    expect(onAction).not.toHaveBeenCalled();
+  });
+});
+
 describe('ConfirmDialog reopened by its parent', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());

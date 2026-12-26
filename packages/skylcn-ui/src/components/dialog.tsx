@@ -338,7 +338,8 @@ export function ConfirmDialog({
   }, [stalled, failure]);
 
   const act = () => {
-    if (busy.current || pending || !unlocked) return;
+    // A closing dialog is still on screen for a moment: its button does nothing then
+    if (!isOpen || busy.current || pending || !unlocked) return;
     const result = onAction();
     if (!result || typeof (result as Promise<void>).then !== 'function') return;
     const mine = run.current;
