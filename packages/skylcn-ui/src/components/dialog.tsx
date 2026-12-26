@@ -12,6 +12,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { closingGuard } from '../lib/closing.js';
 import { cn } from '../lib/cn.js';
 import { useSkylcn } from '../lib/provider.js';
 import { useAutoHeight } from '../lib/use-auto-height.js';
@@ -41,6 +42,7 @@ export type DialogContentProps = DialogPrimitive.Popup.Props & {
 /**
  * A modal window for a short task: a form, a confirmation, details. Centred
  * on wide screens and a bottom sheet on phones; focus stays inside and Esc closes.
+ * While it closes, nothing in it answers a press, so a form is not sent twice.
  */
 export function DialogContent({
   className,
@@ -52,7 +54,12 @@ export function DialogContent({
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Backdrop className={backdrop} />
-      <DialogPrimitive.Popup data-slot="dialog-content" className={cn(popup, className)} {...props}>
+      <DialogPrimitive.Popup
+        data-slot="dialog-content"
+        className={cn(popup, className)}
+        {...closingGuard}
+        {...props}
+      >
         {children}
         {hideClose ? null : (
           <DialogPrimitive.Close

@@ -3,6 +3,7 @@
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
 import { ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { createContext, useContext, type ComponentProps, type ReactNode } from 'react';
+import { closingGuard } from '../lib/closing.js';
 import { cn } from '../lib/cn.js';
 import { useSkylcn } from '../lib/provider.js';
 
@@ -50,6 +51,7 @@ export type DrawerContentProps = DrawerPrimitive.Popup.Props & {
   children?: ReactNode;
 };
 
+/** The panel itself. While it closes, nothing in it answers a press, so a form is not sent twice. */
 export function DrawerContent({ className, container, children, ...props }: DrawerContentProps) {
   const { messages } = useSkylcn();
   const side = useContext(SideContext);
@@ -77,6 +79,7 @@ export function DrawerContent({ className, container, children, ...props }: Draw
             // Reduced motion fades the panel in place instead of sliding it
             'motion-reduce:data-ending-style:[transform:none] motion-reduce:data-ending-style:opacity-0 motion-reduce:data-starting-style:[transform:none] motion-reduce:data-starting-style:opacity-0',
           )}
+          {...closingGuard}
           {...props}
         >
           {side === 'bottom' ? (
