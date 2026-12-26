@@ -1,5 +1,12 @@
 # @skylab-kulubu/skylcn-ui
 
+## 0.3.1
+
+### Patch Changes
+
+- 7167dda: `ConfirmDialog` runs its action no more once it closes. It stays on screen while it fades out, and a second press on its button in that time ran the action again, or ran it after Cancel.
+- 47587fb: A collapsible `Section` shows its title whole: its last letters were cut to three dots by the button's own padding, with room beside them. A title longer than its row is still cut.
+
 ## 0.3.0
 
 ### Minor Changes
