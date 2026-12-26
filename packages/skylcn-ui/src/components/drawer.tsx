@@ -79,8 +79,8 @@ export function DrawerContent({ className, container, children, ...props }: Draw
             // Reduced motion fades the panel in place instead of sliding it
             'motion-reduce:data-ending-style:[transform:none] motion-reduce:data-ending-style:opacity-0 motion-reduce:data-starting-style:[transform:none] motion-reduce:data-starting-style:opacity-0',
           )}
-          {...closingGuard}
           {...props}
+          {...closingGuard(props)}
         >
           {side === 'bottom' ? (
             <div

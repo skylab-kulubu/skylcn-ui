@@ -57,8 +57,8 @@ export function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(popup, className)}
-        {...closingGuard}
         {...props}
+        {...closingGuard(props)}
       >
         {children}
         {hideClose ? null : (

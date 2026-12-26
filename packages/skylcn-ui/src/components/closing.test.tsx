@@ -1,18 +1,19 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SkylcnProvider } from '../lib/provider.js';
 import { Dialog, DialogContent, DialogTitle } from './dialog.js';
 import { Drawer, DrawerContent, DrawerTitle } from './drawer.js';
 
-type Part = (props: { open: boolean; children: ReactNode }) => ReactNode;
+type Captures = Pick<ComponentProps<'div'>, 'onClickCapture' | 'onSubmitCapture'>;
+type Part = (props: { open: boolean; children: ReactNode } & Captures) => ReactNode;
 
 const parts: [string, Part][] = [
   [
     'Dialog',
-    ({ open, children }) => (
+    ({ open, children, ...captures }) => (
       <Dialog open={open}>
-        <DialogContent>
+        <DialogContent {...captures}>
           <DialogTitle>Toplantı ekle</DialogTitle>
           {children}
         </DialogContent>
@@ -21,9 +22,9 @@ const parts: [string, Part][] = [
   ],
   [
     'Drawer',
-    ({ open, children }) => (
+    ({ open, children, ...captures }) => (
       <Drawer open={open}>
-        <DrawerContent>
+        <DrawerContent {...captures}>
           <DrawerTitle>Toplantı ekle</DrawerTitle>
           {children}
         </DrawerContent>
@@ -44,13 +45,18 @@ describe.each(parts)('A form in a %s that closes once it is sent', (_, Part) => 
     delete (Element.prototype as Partial<Element>).getAnimations;
   });
 
-  it('is sent once, however often it is pressed as it closes', async () => {
+  it.each([
+    ['', false],
+    [', under a page’s own capture handlers too', true],
+  ])('is sent once, however often it is pressed as it closes%s', async (_, own) => {
     const sent = vi.fn();
+    const onClickCapture = vi.fn();
+    const onSubmitCapture = vi.fn();
     function Host() {
       const [open, setOpen] = useState(true);
       return (
         <SkylcnProvider locale="tr">
-          <Part open={open}>
+          <Part open={open} {...(own ? { onClickCapture, onSubmitCapture } : {})}>
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -72,5 +78,8 @@ describe.each(parts)('A form in a %s that closes once it is sent', (_, Part) => 
     fireEvent.click(save);
     fireEvent.submit(save.closest('form')!);
     expect(sent).toHaveBeenCalledTimes(1);
+    // The page heard the press that sent it, and none after
+    expect(onClickCapture).toHaveBeenCalledTimes(own ? 1 : 0);
+    expect(onSubmitCapture).toHaveBeenCalledTimes(own ? 1 : 0);
   });
 });
